@@ -5,8 +5,12 @@ pipeline {
         nodejs 'Node24'
     }
 
-    stages {
+    environment {
+        CI = 'true'
+        PLAYWRIGHT_HTML_DO_NOT_INLINE_ASSETS = '1'
+    }
 
+    stages {
         stage('Checkout') {
             steps {
                 checkout scm
@@ -34,8 +38,8 @@ pipeline {
 
     post {
         always {
-
-            junit 'test-results/results.xml'
+            junit allowEmptyResults: true,
+                  testResults: 'test-results/results.xml'
 
             publishHTML(target: [
                 allowMissing: false,
@@ -46,7 +50,8 @@ pipeline {
                 reportName: 'Playwright HTML Report'
             ])
 
-            archiveArtifacts artifacts: 'playwright-report/**', fingerprint: true
+            archiveArtifacts artifacts: 'playwright-report/**/*',
+                             allowEmptyArchive: true
         }
     }
 }
