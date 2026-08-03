@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'Node24'
+        nodejs 'Node22'
     }
 
     stages {
@@ -15,7 +15,7 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                bat 'npm install'
+                bat 'npm ci'
             }
         }
 
@@ -34,15 +34,19 @@ pipeline {
 
     post {
         always {
+
+            junit 'test-results/results.xml'
+
+            publishHTML(target: [
+                allowMissing: false,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: 'playwright-report',
+                reportFiles: 'index.html',
+                reportName: 'Playwright HTML Report'
+            ])
+
             archiveArtifacts artifacts: 'playwright-report/**', fingerprint: true
-        }
-
-        success {
-            echo 'Playwright tests passed successfully!'
-        }
-
-        failure {
-            echo 'One or more Playwright tests failed.'
         }
     }
 }
